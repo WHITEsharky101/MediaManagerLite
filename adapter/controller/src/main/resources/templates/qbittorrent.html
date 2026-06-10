@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Media Manager · Settings</title>
+    <meta name="theme-color" content="#712cf9">
+    <script src="/js/jquery-3.7.1.js"></script>
+    <script src="/js/color-modes.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/fuse.min.js"></script>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bs-hover-bg: #212529; !important;
+        }
+        .dropdown-menu {
+            --bs-dropdown-link-active-bg: #6c757d; !important;
+        }
+        .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+            background-color: #6c757d; !important;
+        }
+        .custom-tooltip {
+          --bs-tooltip-bg: var(--bs-dark-bg-subtle);
+          --bs-tooltip-color: var(--bs-white);
+        }
+        .form-floating > .form-control-plaintext ~ label, .form-floating > .form-control:focus ~ label, .form-floating > .form-control:not(:placeholder-shown) ~ label, .form-floating > .form-select ~ label {
+            transform: scale(.85) translateY(-1.05rem) translateX(.15rem);
+        }
+    </style>
+    <datalist id="media-data">
+        <option th:each="media: ${medias}"
+                th:value="${media.name}"
+                th:attr="data-clear-name=${media.cleanName}, data-category=${media.category.id}, data-season=${media.seasons[__0__].seasonNum}, data-dubs=${#strings.listJoin(media.seasons[__0__].dubs.![name], '&#10;')}">
+    </datalist>
+</head>
+<header th:replace="~{fragments/header}"></header>
+<body style="height: 100%;margin-bottom: 200px;background: rgb(25,25,25);">
+<div class="container-fluid d-flex flex-column flex-xl-row justify-content-xxl-center gap-4" style="max-width: 100%;width: calc(100% - 40px);margin-top: 20px;">
+    <section class="flex-grow-0 flex-shrink-0 flex-fill d-flex">
+        <div class="flex-grow-1 flex-shrink-0 flex-fill">
+            <ul class="d-grid nav nav-pills border" style="background: rgba(54,54,54,0.9);border-radius: 10px;padding: 12px; h-100">
+                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><button id="pills-add-tab" class="btn btn-dark text-nowrap nav-link active" type="button" style="margin-bottom: 0px;width: 100%;text-align: left; min-width: 185px;">Add Torrent</button></li>
+                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><button id="pills-rename-tab" class="btn btn-dark nav-link" type="button" style="margin-bottom: 0px;width: 100%;text-align: left;color: rgb(255,255,255); min-width: 185px;">Rename Torrent</button></li>
+                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><a class="text-start btn btn-dark nav-link" th:href="@{&#39;http://&#39; + ${settings.host} + &#39;:&#39; + ${settings.port}}" style="margin-bottom: 0px;width: 100%;color: rgb(255,255,255); min-width: 185px;">qBittorrent WebUI</a></li>
+            </ul>
+        </div>
+    </section>
+    <section class="flex-row flex-grow-1 d-flex" style="min-width: 211px;">
+        <div id="pills-tabContent" class="flex-fill tab-content" style="min-width: 100%;">
+            <div id="pills-add" class="flex-fill tab-pane fade active show border" style="background: rgba(54,54,54,0.9);border-radius: 10px;padding: 12px;" tabindex="0" role="tabpanel">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="d-flex justify-content-between">
+                            <h1 style="color: rgb(244,151,57);padding-right: 12px;">Add Torrent</h1>
+                            <button class="btn btn-primary align-self-center btn-dark" type="submit" form="torrent-form" style="height: 38px;">Save</button>
+                        </div>
+                        <div>
+                            <input class="d-flex flex-fill form-control" th:id="torrent-filter" type="text" style="min-width: max(70%,185px);height: 38px;margin-bottom: 10px;" placeholder="Filter" autofocus/>
+                        </div>
+                    </div>
+                </div>
+                <form id="torrent-form" method="post" th:action="@{/qbittorrent/add}" th:object="${medias}">
+                    <th:block th:each="torrentFile,iter : ${torrentFiles}">
+                        <div class="row">
+                            <div class="col-xxl-4 d-flex torrent-list">
+                                <input class="btn-check" type="checkbox" th:id="torrent_check__${iter.index}__" th:name="mediaDTO[__${iter.index}__].torrentPath" th:value="${torrentFile.key}"/>
+                                <label class="form-label text-break flex-fill btn btn-dark border" style="width: 100%;margin-top: 10px;min-width: 185px;" th:attr="for=torrent_check__${iter.index}__" th:text="${torrentFile.value}"></label>
+                            </div>
+                            <div class="col-xxl-4 d-flex flex-fill input-list">
+                                <div th:id="media__${iter.index}__" class="input-group d-block d-xxl-flex align-items-start align-content-end flex-xxl-nowrap visually-hidden" style="margin-top: 10px;">
+                                    <div class="d-lg-flex d-xl-flex d-xxl-flex flex-fill input-group-text d-block p-0 border-0 bg-transparent category-name" style="min-width: max(50%,185px);">
+                                        <select class="form-select d-flex" style="min-width: 30%;margin-bottom: 10px;" required th:id="mediaDTO__${iter.index}__.category" th:name="mediaDTO[__${iter.index}__].category">
+                                            <option value disabled selected>Category</option>
+                                            <option th:each="category: ${categories}" th:value="${category.id}" th:attr="data-type=${category.categoryType}" th:text="${category.name}"></option>
+                                        </select>
+                                        <div class="form-floating" style="min-width: max(70%,185px);">
+                                            <input class="form-control d-flex" type="text" style="margin-bottom: 10px;height: 38px;min-height: 38px; padding-top: 10px;" required list="media-data" th:id="mediaDTO__${iter.index}__.name" th:name="mediaDTO[__${iter.index}__].name" placeholder="Media name"/>
+                                            <label class="form-label" style="margin-top: -10px;" th:attr="for=mediaDTO__${iter.index}__.name">Media name</label>
+                                        </div>
+                                    </div>
+                                    <div class="d-sm-flex flex-shrink-1 flex-fill input-group-text d-block p-0 border-0 bg-transparent dub-num" style="min-width: max(20%,185px);">
+                                        <div class="d-flex flex-shrink-1 border-0 bg-transparent season-ep" style="margin-bottom: 10px;height: 38px;flex-basis: 20%;">
+                                            <div class="form-floating">
+                                                <input class="form-control" type="number" style="min-width: 92px;min-height: 38px;height: 38px;padding-top: 10px;" min="0" value="1" required th:id="mediaDTO__${iter.index}__.seasons__0__.seasonNum" th:name="mediaDTO[__${iter.index}__].seasons[__0__].seasonNum" placeholder="S"/>
+                                                <label class="form-label" th:attr="for=mediaDTO__${iter.index}__.seasons[__0__].seasonNum" style="margin-top: -10px;">Season</label>
+                                            </div>
+                                            <div class="form-floating">
+                                                <input class="form-control" type="number" style="min-width: 94px;min-height: 38px;height: 38px;padding-top: 10px;" min="0" value="0" required th:id="mediaDTO__${iter.index}__.previousSeriesCount" th:name="mediaDTO[__${iter.index}__].previousSeriesCount" placeholder="PE"/>
+                                                <label class="form-label" style="margin-top: -10px;" th:attr="for=mediaDTO__${iter.index}__.previousSeriesCount">Prev ep</label>
+                                            </div>
+                                        </div>
+                                        <div class="dropdown d-flex flex-shrink-1 flex-fill" style="margin-bottom: 10px;height: 38px;min-width: 10%;">
+                                            <button class="btn btn-dark text-truncate d-flex flex-shrink-1 flex-fill justify-content-between multiselect border" aria-expanded="false" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button">
+                                                <span class="text-truncate" data-bs-toggle="tooltip"
+                                                      data-bs-custom-class="custom-tooltip"
+                                                      data-bs-placement="top"
+                                                      data-bs-delay='{"show":500,"hide":0}'>Select Dubs</span>
+                                                <svg class="icon icon-tabler icon-tabler-chevron-down" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" style="transform: translateY(5px) scale(1.15);">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                                </svg>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-end flex-fill" style="width: 85%;">
+                                                <textarea class="form-control text-center border-0" placeholder="Write Dubs:" rows="5" th:id="mediaDTO__${iter.index}__.dubs" th:name="mediaDTO[__${iter.index}__].dubs"></textarea>
+                                                <hr class="dropdown-divider" style="margin-top: 0px;">
+                                                <a class="dropdown-item" th:each="dub,iter: ${dubs}" th:attr="data-value=${dub.id}, data-category=${dub.category?.id ?: ''}" th:text="${dub.name}"></a>
+                                                <hr class="dropdown-divider">
+                                                <div class="dropdown-item form-switch d-flex justify-content-between">
+                                                    <label class="form-check-label flex-fill" th:attr="for=mediaDTO__${iter.index}__.hideFromScan">Hide from scan</label>
+                                                    <input class="form-check-input" type="checkbox" th:id="mediaDTO__${iter.index}__.hideFromScan" th:name="mediaDTO[__${iter.index}__].hideFromScan" style="margin-left: 0px;"/>
+                                                </div>
+                                                <div class="dropdown-item form-switch d-flex justify-content-between">
+                                                    <label class="form-check-label flex-fill" th:attr="for=mediaDTO__${iter.index}__.hevc">HEVC</label>
+                                                    <input class="form-check-input" type="checkbox" th:id="mediaDTO__${iter.index}__.hevc" th:name="mediaDTO[__${iter.index}__].hevc" style="margin-left: 0px;"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+<script>
+$(document).ready(function(){
+
+    // Фильтрация списка торрентов
+    $("#torrent-filter").on("input", function() {
+        const searchText = $(this).val().toLowerCase();
+        $("#torrent-form .row").each(function() {
+            const labelText = $(this).find("label").text().toLowerCase();
+            $(this).toggle(labelText.includes(searchText));
+        });
+    });
+
+
+    // Подготовка данных для Fuse.js
+    const mediaOptions = [];
+    $('#media-data option').each(function() {
+        mediaOptions.push({
+            value: $(this).val(),
+            cleanName: $(this).data('clearName'),
+            category: $(this).data('category'),
+            season: $(this).data('season'),
+            dubs: $(this).data('dubs')
+        });
+    });
+
+    // Инициализация Fuse.js
+    const fuse = new Fuse(mediaOptions, {
+        keys: ['cleanName'],
+        threshold: 0.3,
+        includeScore: true,
+        minMatchCharLength: 3
+    });
+
+    // Функция для очистки названия файла
+    function cleanFileName(filename) {
+        const stopWords = new Set([
+            'season', 'part', '1080p', '720p', 'rus', 'dub', 'sub', 'mp4', 'mkv', 'avi',
+            'vol', 'episode', 'th', 'rd', 'nd', 'st', '4k', 'bluray', 'webdl',
+            'hd', 'sd', 'dvdrip', 'bdrip', 'tv', 'series', 'x264', 'x265', 'hevc', 'subs', 'ona', 'ova', 'webrip', 'torrent',
+            'anilibria', 'lostfilm', 'anibaza'
+        ]);
+
+        return filename
+            .replace(/\.[^/.]+$/, "")       // Удаление расширения
+            .replace(/\[.*?\]/g, "")         // Удаление блоков в скобках
+            .replace(/[._-]/g, " ")          // Замена разделителей на пробелы
+            .replace(/[^\w\s]/g, "")         // Удаление спецсимволов
+            .split(/\s+/)                    // Разделение на слова
+            .filter(word => {
+                const lowerWord = word.toLowerCase();
+                return !stopWords.has(lowerWord) &&
+                       !/^\d+(th|nd|rd|st)?$/.test(lowerWord) &&
+                       word.length > 0;
+            })
+            .join('')                        // Объединение без пробелов
+            .toLowerCase();                  // Приведение к нижнему регистру
+    }
+
+    // Обработчик событий для checkbox
+    $(".torrent-list input[type='checkbox']").on('change', function() {
+        const $row = $(this).closest('.row');
+        const $mediaBlock = $row.find('.input-group');
+        $mediaBlock.toggleClass('visually-hidden', !this.checked);
+
+        const $fields = $mediaBlock.find('select, input:not([type="checkbox"])');
+        $fields.prop('required', this.checked);
+
+        // Если чекбокс выбран, пытаемся найти и заполнить данные
+        if (this.checked) {
+            const fileName = $(this).next('label').text().trim();
+            const cleanedName = cleanFileName(fileName);
+            console.log(cleanedName)
+            let matchedOption = null;
+
+            // 1. Поиск точного совпадения
+            for (const option of mediaOptions) {
+                if (option.cleanName === cleanedName) {
+                    matchedOption = option;
+                    break;
+                }
+            }
+
+            // 2. Проверка совпадения начала (если не найдено точного)
+            if (!matchedOption) {
+                let bestMatch = null;
+
+                for (const option of mediaOptions) {
+                    // Проверяем, начинается ли очищенное имя файла с cleanName из базы
+                    if (cleanedName.startsWith(option.cleanName)) {
+                        // Выбираем наиболее длинное совпадение
+                        if (!bestMatch || option.cleanName.length > bestMatch.cleanName.length) {
+                            bestMatch = option;
+                        }
+                    }
+                }
+
+                if (bestMatch) {
+                    matchedOption = bestMatch;
+                }
+            }
+
+            // 3. Нечеткий поиск (если не найдено других совпадений)
+            if (!matchedOption && cleanedName.length >= 3) {
+                const fuseResults = fuse.search(cleanedName);
+                if (fuseResults.length > 0 && fuseResults[0].score < 0.4) {
+                    matchedOption = fuseResults[0].item;
+                }
+            }
+
+            // Заполняем поля, если нашли совпадение
+            if (matchedOption) {
+                const $categoryBlock = $row.find('.category-name');
+                $categoryBlock.find('input.form-control').val(matchedOption.value);
+
+                if (matchedOption.category) {
+                    $categoryBlock.find('select.form-select').val(matchedOption.category);
+                }
+
+                const $seasonInput = $mediaBlock.find('.season-ep input').first();
+                if (matchedOption.season) {
+                    $seasonInput.val(matchedOption.season);
+                }
+
+                const $dubsTextarea = $mediaBlock.find('.dropdown-menu textarea');
+                if (matchedOption.dubs) {
+                    $dubsTextarea.val(matchedOption.dubs);
+                    updateLinkedSpan($dubsTextarea[0]);
+                    updateDubItems($dubsTextarea[0]);
+                }
+            }
+        }
+    }).trigger('change');
+
+
+    // Деактивация неотмеченных элементов
+    $("#torrent-form").on('submit', function(e) {
+        $(this).find('.row').each(function() {
+            const $row = $(this);
+            const shouldSubmit = $row.find('input[type="checkbox"]').is(':checked');
+            const $elements = $row.find('input, select, textarea');
+
+            $elements.prop('disabled', !shouldSubmit);
+            if (!shouldSubmit) {
+                $elements.removeAttr('required');
+            }
+        });
+    });
+
+    // Сортировка озвучек от категории и сокрытие полей сезона
+    $('select[id$=".category"]').on('change', function() {
+        const $select = $(this);
+        const selectedType = $select.find('option:selected').data('type');
+        const selectedValue = $select.val();
+        const $parentMedia = $select.closest('div[id^="media"]');
+        const $seasonEpDiv = $parentMedia.find('.season-ep');
+        const $dropdownMenu = $parentMedia.find('.dropdown-menu');
+
+        $seasonEpDiv.toggleClass('visually-hidden', selectedType === 'MOVIES');
+
+        $dropdownMenu.find('a.dropdown-item').each(function() {
+            const $item = $(this);
+            const itemCategory = $item.attr('data-category');
+            $item.toggle(itemCategory === selectedValue || !itemCategory);
+        });
+    });
+
+    // Общая функция для обновления span
+    function updateLinkedSpan(textarea) {
+        const $textarea = $(textarea);
+        const currentText = $textarea.val().split('\n')
+            .map(line => line.trim())
+            .filter(line => line);
+
+        const $targetSpan = $textarea.closest('.dropdown-menu')
+            .siblings('button')
+            .find('.text-truncate');
+
+        const fullText = currentText.join(', ');
+        $targetSpan.text(fullText || 'Select dubs');
+
+        const spanElement = $targetSpan[0];
+        const tooltipInstance = bootstrap.Tooltip.getInstance(spanElement);
+
+        if (spanElement.scrollWidth > spanElement.clientWidth) {
+            if (tooltipInstance) {
+                tooltipInstance.setContent({ '.tooltip-inner': fullText });
+                tooltipInstance.update(); // Используем официальный метод update
+            } else {
+                new bootstrap.Tooltip(spanElement, {
+                    title: fullText,
+                    boundary: 'window',
+                    trigger: 'hover'
+                });
+            }
+        } else {
+            if (tooltipInstance) {
+                tooltipInstance.dispose();
+            }
+        }
+    }
+
+    // Обработчик клика по элементам меню
+    $('.dropdown-menu').on('click', 'a.dropdown-item', function(e) {
+        e.preventDefault();
+        const $clickedItem = $(this);
+        const itemText = $clickedItem.text().trim();
+        $clickedItem.toggleClass('active');
+
+        const $textarea = $clickedItem.closest('.dropdown-menu')
+            .find('textarea.form-control');
+
+        let currentLines = $textarea.val().split('\n')
+            .map(line => line.trim())
+            .filter(line => line);
+
+        const existingIndex = currentLines.indexOf(itemText);
+        if(existingIndex === -1) {
+            currentLines.push(itemText);
+        } else {
+            currentLines.splice(existingIndex, 1);
+        }
+
+        $textarea.val(currentLines.join('\n'));
+        updateLinkedSpan($textarea[0]);
+    });
+
+    // Обработчик ручного ввода в textarea
+    $('.dropdown-menu').on('input', 'textarea.form-control', function() {
+        updateLinkedSpan(this);
+        updateDubItems(this);
+    });
+
+    // Функция обновления состояния элементов дропдауна
+    function updateDubItems(textarea) {
+        const $textarea = $(textarea);
+        const currentLines = $textarea.val().split('\n')
+            .map(line => line.trim())
+            .filter(line => line);
+
+        const $dropdownMenu = $textarea.closest('.dropdown-menu');
+        $dropdownMenu.find('a.dropdown-item').each(function() {
+            const $item = $(this);
+            const itemText = $item.text().trim();
+            const isActive = currentLines.includes(itemText);
+            $item.toggleClass('active', isActive);
+        });
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Media Manager · Settings</title>
+    <meta name="theme-color" content="#712cf9">
+    <script src="/js/jquery-3.7.1.js"></script>
+    <script src="/js/color-modes.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/fuse.min.js"></script>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bs-hover-bg: #212529; !important;
+        }
+        .dropdown-menu {
+            --bs-dropdown-link-active-bg: #6c757d; !important;
+        }
+        .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+            background-color: #6c757d; !important;
+        }
+        .custom-tooltip {
+          --bs-tooltip-bg: var(--bs-dark-bg-subtle);
+          --bs-tooltip-color: var(--bs-white);
+        }
+        .form-floating > .form-control-plaintext ~ label, .form-floating > .form-control:focus ~ label, .form-floating > .form-control:not(:placeholder-shown) ~ label, .form-floating > .form-select ~ label {
+            transform: scale(.85) translateY(-1.05rem) translateX(.15rem);
+        }
+    </style>
+    <datalist id="media-data">
+        <option th:each="media: ${medias}"
+                th:value="${media.name}"
+                th:attr="data-clear-name=${media.cleanName}, data-category=${media.category.id}, data-season=${media.seasons[__0__].seasonNum}, data-dubs=${#strings.listJoin(media.seasons[__0__].dubs.![name], '&#10;')}">
+    </datalist>
+</head>
+<body style="height: 100%; margin-bottom: 200px; background: rgb(25,25,25);">
+<div class="container-fluid d-flex flex-column flex-xl-row gap-4" style="width: calc(100% - 40px); margin-top: 20px;">
+
+    <!-- Левая колонка с категориями -->
+    <section class="d-flex flex-grow-0">
+        <ul class="nav nav-pills flex-column border" style="background: rgba(54,54,54,0.9); border-radius: 10px; padding: 12px; min-width: 200px;">
+            <li class="nav-item"><button class="btn btn-dark w-100 mb-2 active">Anime</button></li>
+            <li class="nav-item"><button class="btn btn-dark w-100 mb-2">Series</button></li>
+            <li class="nav-item"><button class="btn btn-dark w-100 mb-2">Movies</button></li>
+            <li class="nav-item"><button class="btn btn-dark w-100">Animation</button></li>
+        </ul>
+    </section>
+
+    <!-- Правая колонка с карточками -->
+    <section class="flex-grow-1">
+        <div class="row g-3">
+
+            <!-- Карточка 1 -->
+            <div class="col-12">
+                <div class="d-flex border rounded p-3" style="background: rgba(54,54,54,0.9);">
+                    <!-- Левая часть (формы) -->
+                    <div class="flex-fill me-3">
+                        <div class="form-floating mb-2">
+                            <input type="text" class="form-control" placeholder="Label">
+                            <label>Label</label>
+                        </div>
+                        <div class="form-floating mb-2">
+                            <select class="form-select">
+                                <option selected>Category</option>
+                                <option value="1">Anime</option>
+                                <option value="2">Series</option>
+                            </select>
+                            <label>Category</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="form-floating flex-fill">
+                                <input type="number" class="form-control" value="1">
+                                <label>Season</label>
+                            </div>
+                            <div class="form-floating flex-fill">
+                                <input type="number" class="form-control" value="1">
+                                <label>Ep</label>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Правая часть (картинка) -->
+                    <div class="flex-shrink-0" style="width: 150px; height: 200px; background: #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #aaa;">
+                        img
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div class="col-12">
+                <div class="d-flex border rounded p-3" style="background: rgba(54,54,54,0.9);">
+                    <div class="flex-fill me-3">
+                        <div class="form-floating mb-2">
+                            <input type="text" class="form-control" placeholder="Label">
+                            <label>Label</label>
+                        </div>
+                        <div class="form-floating mb-2">
+                            <select class="form-select">
+                                <option selected>Category</option>
+                                <option value="1">Movies</option>
+                                <option value="2">Animation</option>
+                            </select>
+                            <label>Category</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="form-floating flex-fill">
+                                <input type="number" class="form-control" value="2">
+                                <label>Season</label>
+                            </div>
+                            <div class="form-floating flex-fill">
+                                <input type="number" class="form-control" value="10">
+                                <label>Ep</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0" style="width: 150px; height: 200px; background: #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #aaa;">
+                        img
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</div>
+</body>
+</html>

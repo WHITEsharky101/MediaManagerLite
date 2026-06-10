@@ -1,0 +1,41 @@
+/* settings.css */
+.torrent-block {
+    margin-top: 11px;
+}
+
+.input-group-torrent {
+    margin-top: 5px;
+}
+
+.dropdown-toggle-category {
+    margin-left: -12px;
+    width: 177px;
+}
+
+.settings-label {
+    margin-bottom: 0;
+    margin-top: -13px;
+    margin-left: 10px;
+}
+
+.settings-label span {
+    background: var(--bs-dark);
+    padding: 0 0.5rem;
+}
+
+.media-name-input {
+    min-width: 400px;
+}
+
+.season-input {
+    width: 75px;
+}
+
+.episode-input {
+    width: 110px;
+    max-width: 170px;
+}
+
+.trash-icon {
+    filter: invert(50%);
+}

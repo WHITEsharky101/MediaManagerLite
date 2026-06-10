@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Media Manager</title>
+    <meta name="theme-color" content="#712cf9">
+    <script src="/js/jquery-3.7.1.js"></script>
+    <script src="/js/color-modes.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<header th:replace="~{fragments/header}"></header>
+<body>
+<div class="container">
+    <form action="#" th:action="@{/scan}" method="get">
+        <input type="submit" value="Scan"/>
+    </form>
+    <form action="#" th:action="@{/test-ffmpeg}" method="get">
+        <input type="submit" value="Test"/>
+    </form>
+    <form action="#" th:action="@{/delete-all}" method="get">
+        <input type="submit" value="Delete"/>
+    </form>
+    <div class="row">
+        <h2> Media </h2>
+    </div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Path</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="media, itemStat: ${mediaList}">
+            <td th:text="${media.name}"></td>
+            <td><img  th:src="@{'data:image/jpeg;base64,'+${media.image}}" alt=""/>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

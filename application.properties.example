@@ -1,0 +1,47 @@
+
+## DataBase
+spring.datasource.url=jdbc:postgresql://localhost:8080/db
+spring.datasource.username=username
+spring.datasource.password=password
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.datasource.testWhileIdle=true
+
+## Hibernate
+#  Hibernate ddl auto (create, create-drop, validate, update)
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.show-sql=false
+spring.datasource.initialization-mode=always
+spring.jpa.defer-datasource-initialization=true
+spring.jpa.properties.hibernate.jdbc.batch_size=50
+spring.jpa.properties.hibernate.order_inserts=true
+
+## Thymeleaf
+spring.thymeleaf.check-template-location=true
+spring.thymeleaf.enabled=true
+
+spring.output.ansi.enabled=ALWAYS
+
+## Logging
+logging.level.root=INFO
+logging.level.ru.whitesharky=INFO
+logging.level.org.springframework=WARN
+logging.level.org.hibernate=INFO
+logging.level.org.hibernate.engine.transaction.internal=INFO
+logging.level.net.bramp.ffmpeg=INFO
+
+logging.file.name=logs/app.log
+logging.file.max-size=10MB
+logging.file.max-history=4
+
+## Property Values
+pref.domain=http://localhost:8080
+
+## Test
+pref.qbit_enable_tests=false
+pref.media_path="C:\\Media";
+pref.qbit_host="localhost";
+pref.qbit_port=8081;
+pref.qbit_user="user";
+pref.qbit_password="password";
+
