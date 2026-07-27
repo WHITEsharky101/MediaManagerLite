@@ -1,0 +1,464 @@
+/* app.css — Shared design system for MediaManagerLite
+   Single source of truth for the dark theme used by header, qbittorrent,
+   settings and home pages. Import after bootstrap.min.css. */
+
+:root {
+    --mm-bg:         #191919;
+    --mm-surface:    rgba(54, 54, 54, 0.9);
+    --mm-surface-2:  #212529;
+    --mm-surface-3:  #2c3033;
+    --mm-border:     #3a3a3a;
+    --mm-accent:     #f49739;   /* orange titles */
+    --mm-accent-2:   #6c757d;   /* active gray */
+    --mm-text:       #ffffff;
+    --mm-text-muted: #adb5bd;
+    --mm-radius:     10px;
+    --mm-gap:        16px;
+    --mm-sidebar-w:  200px;
+}
+
+/* ---------- Base ---------- */
+.mm-body {
+    background: var(--mm-bg);
+    color: var(--mm-text);
+    min-height: 100vh;
+    margin: 0;
+    padding-bottom: 64px;
+}
+
+/* ---------- Header ---------- */
+.mm-header {
+    background: var(--mm-bg);
+    border-bottom: 1px solid var(--mm-border);
+    padding: 0.5rem 1rem;
+}
+.mm-brand {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--mm-text) !important;
+    letter-spacing: 0.3px;
+    padding-left: 4px;
+}
+.mm-brand:hover { color: var(--mm-accent) !important; }
+.mm-toggler { border-color: var(--mm-border); }
+.mm-nav-link {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mm-text-muted) !important;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 6px;
+    transition: color .15s ease, background .15s ease;
+}
+.mm-nav-link:hover { color: var(--mm-text) !important; background: var(--mm-surface-2); }
+.mm-nav-link.active {
+    color: var(--mm-text) !important;
+    background: var(--mm-accent-2);
+}
+
+/* ---------- App layout ---------- */
+.mm-app {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mm-gap);
+    width: calc(100% - 32px);
+    max-width: 1700px;
+    margin: 20px auto 0;
+}
+@media (min-width: 992px) {
+    .mm-app { flex-direction: row; align-items: flex-start; }
+}
+
+/* ---------- Panel ---------- */
+.mm-panel {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius);
+    padding: 14px;
+}
+
+/* ---------- Sidebar ---------- */
+.mm-sidebar {
+    flex: 0 0 auto;
+    width: 100%;
+}
+@media (min-width: 992px) {
+    .mm-sidebar {
+        width: var(--mm-sidebar-w);
+        position: sticky;
+        top: 16px;
+        align-self: flex-start;
+    }
+}
+.mm-nav {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+@media (min-width: 992px) {
+    .mm-nav { flex-direction: column; }
+}
+.mm-nav-pill {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 14px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mm-text-muted);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+.mm-nav-pill:hover { background: var(--mm-surface-2); color: var(--mm-text); }
+.mm-nav-pill.active {
+    background: var(--mm-accent-2);
+    color: var(--mm-text);
+}
+
+/* ---------- Content ---------- */
+.mm-content { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- Toolbar ---------- */
+.mm-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.mm-page-title {
+    color: var(--mm-accent);
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    padding-right: 12px;
+}
+.mm-btn-save {
+    --bs-btn-bg: var(--mm-surface-2);
+    --bs-btn-border-color: var(--mm-border);
+    --bs-btn-color: var(--mm-text);
+    --bs-btn-hover-bg: var(--mm-surface-3);
+    --bs-btn-hover-border-color: var(--mm-accent-2);
+    --bs-btn-hover-color: var(--mm-text);
+    --bs-btn-active-bg: var(--mm-surface-3);
+    --bs-btn-active-border-color: var(--mm-accent-2);
+    --bs-btn-active-color: var(--mm-text);
+    --bs-btn-disabled-bg: var(--mm-surface-2);
+    --bs-btn-disabled-border-color: var(--mm-border);
+    --bs-btn-disabled-color: var(--mm-text-muted);
+    background: var(--mm-surface-2) !important;
+    border-color: var(--mm-border) !important;
+    color: var(--mm-text) !important;
+    min-width: 90px;
+}
+.mm-btn-save:hover {
+    background: var(--mm-surface-3) !important;
+    border-color: var(--mm-accent-2) !important;
+    color: var(--mm-text) !important;
+}
+
+/* ---------- Filter ---------- */
+.mm-filter {
+    width: 100%;
+    margin-bottom: 12px;
+    background: var(--mm-surface-2);
+    border-color: var(--mm-border);
+    color: var(--mm-text);
+}
+.mm-filter::placeholder { color: var(--mm-text-muted); }
+.mm-filter:focus {
+    background: var(--mm-surface-2);
+    color: var(--mm-text);
+    border-color: var(--mm-accent-2);
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+/* ---------- Torrent row ---------- */
+.mm-row {
+    margin-bottom: 14px;
+}
+.mm-row .torrent-list { margin-bottom: 0; }
+
+/* Torrent toggle button (checkbox as button) */
+.mm-torrent-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border: 1px solid var(--mm-border);
+    border-radius: 8px;
+    background: var(--mm-surface-2);
+    color: var(--mm-text-muted);
+    cursor: pointer;
+    word-break: break-word;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.mm-torrent-btn:hover { color: var(--mm-text); border-color: var(--mm-accent-2); }
+.torrent-list input[type="checkbox"]:checked + label.mm-torrent-btn {
+    background: var(--mm-accent-2);
+    color: var(--mm-text);
+    border-color: var(--mm-accent-2);
+}
+
+/* Field grid inside input-group */
+.mm-field-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+}
+/* Each grid cell must be allowed to shrink so content cannot
+   overflow into the neighbouring cell (fixes Season/Prev ep
+   overlapping Media Name). */
+.mm-field-grid > * { min-width: 0; }
+
+@media (min-width: 768px) {
+    .mm-field-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1200px) {
+    /* Give the season/dub column enough room so its stacked
+       controls do not overflow into the category/name column. */
+    .mm-field-grid { grid-template-columns: 3fr 2fr; }
+}
+
+/* Category + name cell */
+.mm-category-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: stretch;
+}
+.mm-category-name .form-select {
+    flex: 0 0 auto;
+    min-width: 140px;
+    height: 42px !important;
+    padding-top: 10px;
+    background: var(--mm-surface-2);
+    border-color: var(--mm-border);
+    color: var(--mm-text);
+}
+.mm-category-name .form-floating { flex: 1 1 220px; }
+
+/* Season / prev-ep */
+.mm-season-ep {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.mm-season-ep .form-floating { flex: 1 1 90px; }
+
+/* Dub dropdown */
+.mm-dub-num .dropdown { width: 100%; }
+.mm-multiselect {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--mm-border);
+    border-radius: 8px;
+    background: var(--mm-surface-2);
+    color: var(--mm-text);
+}
+.mm-multiselect:hover { border-color: var(--mm-accent-2); }
+.mm-multiselect .text-truncate {
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Dropdown menu (dubs) */
+.mm-dub-menu {
+    width: 100%;
+    min-width: 220px;
+    background: var(--mm-surface-3);
+    border: 1px solid var(--mm-border);
+}
+.mm-dub-menu textarea {
+    background: var(--mm-surface-2);
+    color: var(--mm-text);
+    border: none;
+    resize: vertical;
+}
+.mm-dub-menu .dropdown-item {
+    color: var(--mm-text);
+    cursor: pointer;
+}
+.mm-dub-menu .dropdown-item:hover,
+.mm-dub-menu .dropdown-item.active {
+    background: var(--mm-accent-2);
+    color: var(--mm-text);
+}
+
+/* Floating label tweak (matches original) */
+.form-floating > .form-control-plaintext ~ label,
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
+    transform: scale(.85) translateY(-1.05rem) translateX(.15rem);
+}
+
+/* Uniform height for every control inside the torrent field grid.
+   Keeps Media Name, Season, Prev ep, Category select and the dub
+   multiselect all the same height (matches the original 38px look). */
+.mm-field-grid .form-control,
+.mm-field-grid .form-select,
+.mm-field-grid .form-floating,
+.mm-field-grid .mm-multiselect {
+    min-height: 42px;
+    height: 42px;
+}
+.mm-field-grid .form-control {
+    height: 42px;
+    padding-top: 10px;
+}
+.mm-field-grid .form-floating > label {
+    margin-top: -10px;
+}
+.mm-field-grid .form-floating > .form-control,
+.mm-field-grid .form-floating > .form-select {
+    height: 42px;
+    padding-top: 10px;
+}
+
+/* Form controls inside dark theme */
+.mm-panel .form-control,
+.mm-panel .form-select {
+    background: var(--mm-surface-2);
+    border-color: var(--mm-border);
+    color: var(--mm-text);
+}
+.mm-panel .form-control:focus,
+.mm-panel .form-select:focus {
+    background: var(--mm-surface-2);
+    color: var(--mm-text);
+    border-color: var(--mm-accent-2);
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+.mm-panel .form-label { color: var(--mm-text-muted); }
+
+/* Custom tooltip (kept from original) */
+.custom-tooltip {
+    --bs-tooltip-bg: var(--bs-dark-bg-subtle);
+    --bs-tooltip-color: var(--bs-white);
+}
+
+/* Dropdown / nav-pills overrides (kept from original).
+   Scoped to .mm-panel / .mm-nav so they don't override Bootstrap
+   defaults app-wide and don't require !important to win specificity. */
+.mm-panel .dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--mm-accent-2);
+}
+.mm-nav .nav-link.active,
+.mm-nav .show > .nav-link {
+    background-color: var(--mm-accent-2);
+}
+
+/* Project-specific "collapsed" helper used by the qbittorrent JS to
+   show/hide media field blocks. Kept separate from Bootstrap's
+   .visually-hidden (which is a screen-reader-only a11y utility) so we
+   don't alter its semantics globally. */
+.mm-collapsed { display: none !important; }
+
+/* ---------- Settings page ---------- */
+/* Reusable spacing for the category/dub input-group rows on the
+   settings page. Replaces the previous inline `margin-top: 5px`. */
+.mm-settings-row { margin-top: 5px; }
+
+/* Add-row button (plus icon) spacing — replaces inline `margin-top: 5px`.
+   Given a fixed height + flex centering so it matches the height of the
+   row controls below it (Bootstrap's .btn-sm alone made it too short). */
+.mm-add-btn {
+    margin-top: 5px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Category select inside dub rows needs a min width so the chosen
+   category name stays readable. Replaces inline `min-width: 143px`. */
+.mm-dub-category-select { min-width: 143px; }
+
+/* Icon-only action buttons (trash / plus) inside settings rows.
+   The SVG icons use fill="currentColor", so the rendered icon color
+   comes from the button's text color. We use the full --mm-text
+   (same as the neighbouring input field text) so the icons stay
+   clearly visible against the dark surface instead of blending in. */
+.mm-icon-btn {
+    --bs-btn-bg: var(--mm-surface-2);
+    --bs-btn-border-color: var(--mm-border);
+    --bs-btn-color: var(--mm-text);
+    --bs-btn-hover-bg: var(--mm-surface-3);
+    --bs-btn-hover-border-color: var(--mm-accent-2);
+    --bs-btn-hover-color: var(--mm-accent);
+    --bs-btn-active-bg: var(--mm-surface-3);
+    --bs-btn-active-border-color: var(--mm-accent-2);
+    --bs-btn-active-color: var(--mm-text);
+    --bs-btn-disabled-bg: var(--mm-surface-2);
+    --bs-btn-disabled-border-color: var(--mm-border);
+    --bs-btn-disabled-color: var(--mm-text-muted);
+    background: var(--mm-surface-2) !important;
+    border: 1px solid var(--mm-border) !important;
+    color: var(--mm-text) !important;
+    line-height: 1;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.mm-icon-btn:hover {
+    color: var(--mm-accent) !important;
+    border-color: var(--mm-accent-2) !important;
+}
+.mm-icon-btn img { display: block; }
+
+/* The trash/plus icons are loaded via <img src="...svg">. An <img>
+   renders the SVG as an external image, so fill="currentColor" inside
+   the SVG resolves to the SVG's own default (black), NOT the button's
+   CSS color. To make the black icon match the white input-field text
+   on the dark surface, we invert it. On hover we shift to the orange
+   accent via a sepia + hue-rotate + saturate filter chain. */
+.mm-icon-btn img {
+    filter: invert(1);                       /* black -> white */
+}
+.mm-icon-btn:hover img {
+    /* black -> orange (#f49739) */
+    filter: invert(74%) sepia(38%) saturate(1900%) hue-rotate(-12deg) brightness(105%);
+}
+
+/* The SVG icons use fill="currentColor", so the rendered icon color
+   comes from the button's text color (set above). The muted-by-default
+   / brighten-on-hover behavior keeps the icons consistent with the
+   dark-theme design system and theme-adaptable (no hardcoded #ffffff
+   in the SVG). */
+.mm-icon-btn .trash-icon { color: inherit; }
+
+/* Inside a Bootstrap .input-group the delete link (<a>) does not
+   stretch to the group height by default (only <button> does), so
+   its icon sat at the top. Force the icon button to fill the row
+   height and vertically center its content. Applies to both the
+   <a> delete links and the <button> remove buttons in templates. */
+.input-group .mm-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+}

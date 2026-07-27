@@ -10,284 +10,266 @@
     <script src="/js/color-modes.js"></script>
     <script src="/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
-    <div hidden>
-        <div id="categoryBlockTemplate" style="margin-top: 11px;">
-            <div id="category[-1]" class="input-group"
-                 style="margin-top: 5px;">
-                <button type="button" onclick="remove(this, 'categoryBlock')" id="deleteCategoryBtn[-1]"
-                        class="btn btn-outline-secondary">
-                    <img width="16" height="16" src="/icons/trash3.svg" style="filter: invert(50%)" alt="trash">
-                </button>
-                <select class="single-select" style="background: #343a40;"
-                        id="categories-1.categoryType" name="categories[-1].categoryType">
-                    <option th:each="type: *{categoryTypes}"
-                            th:value="${type}"
-                            th:text="${type}"></option>
-                </select>
-                <input type="hidden" id="categories-1.id" name="categories[-1].id" value="0">
-                <input type="text" class="form-control"
-                       id="categories-1.name" name="categories[-1].name">
-            </div>
-        </div>
-        <div id="dubBlockTemplate" style="margin-top: 11px;">
-            <div id="dub[-1]" class="input-group"
-                 style="margin-top: 5px;">
-                <button type="button" onclick="remove(this, 'dubBlock')" id="deleteDubBtn[-1]"
-                        class="btn btn-outline-secondary">
-                    <img width="16" height="16" src="/icons/trash3.svg" style="filter: invert(50%)" alt="trash">
-                </button>
-                <select class="single-select" style="background: #343a40;"
-                        id="dubs-1.category" name="dubs[-1].category">
-                    <option selected value="">Choose category</option>
-                    <option th:each="category: ${categoriesDto.categories}"
-                            th:value="${category.id}"
-                            th:text="${category.name}"></option>
-                </select>
-                <input type="hidden" id="dubs-1.id" name="dubs[-1].id" value="0">
-                <input type="text" class="form-control"
-                       id="dubs-1.name" name="dubs[-1].name">
-            </div>
-        </div>
-    </div>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <header th:replace="~{fragments/header}"></header>
-<body>
-<div class="container" style="display: inline;">
-    <div class="row">
-        <div class="col-5 col-xl-1 col-xxl-1" style="width: 177px;margin-right: 24px;"><span class="border-bottom"
-                                                                                             style="font-size: 24px;padding-left: 12px;padding-right: 60px;border-bottom-width: 1px;border-bottom-color: var(--bs-white);margin-bottom: 0px;padding-bottom: 0px;width: 177px;margin-right: 17px;">Settings</span>
-            <ul class="nav nav-pills d-flex d-xl-flex flex-column justify-content-xl-center align-items-xl-start"
-                style="display: flex;padding-top: 0px;margin-top: 10px;">
-                <li class="nav-item" style="padding-left: 12px;">
-                    <button class="nav-link active text-white d-flex justify-content-start" id="pills-paths-tab"
-                            type="button" data-bs-toggle="pill" data-bs-target="#pills-paths"
-                            style="margin-left: -12px;width: 177px;">
-                        Lib Folders
-                    </button>
-                </li>
-                <li class="nav-item" style="padding-left: 12px;">
-                    <button class="nav-link text-white d-flex justify-content-start" id="pills-categories-tab"
-                            type="button" data-bs-toggle="pill" style="margin-left: -12px;width: 177px;"
-                            data-bs-target="#pills-categories">
-                        Categories
-                    </button>
-                </li>
-                <li class="nav-item" style="padding-left: 12px;">
-                    <button class="nav-link text-white d-flex justify-content-start" id="pills-dub-tab" type="button"
-                            data-bs-toggle="pill" style="margin-left: -12px;width: 177px;" data-bs-target="#pills-dub">
-                        Dubbing
-                    </button>
-                </li>
-                <li class="nav-item flex-row" style="padding-left: 12px;">
-                    <button class="nav-link text-white d-flex justify-content-start" id="pills-torrent-tab"
-                            type="button" data-bs-toggle="pill" style="margin-left: -12px;width: 177px;"
-                            data-bs-target="#pills-torrent">
-                        qBittorrent
-                    </button>
-                </li>
-                <li class="nav-item flex-row" style="padding-left: 12px;">
-                    <button class="nav-link text-white d-flex justify-content-start" id="pills-ffmpeg-tab"
-                            type="button" data-bs-toggle="pill" style="margin-left: -12px;width: 177px;"
-                            data-bs-target="#pills-ffmpeg">
-                        FFmpeg
-                    </button>
-                </li>
-            </ul>
+<body class="mm-body">
+
+<!-- Hidden add/remove templates used by add-remove.js.
+     Kept in DOM (not <head>) so jQuery can clone them; the
+     outer <div hidden> keeps them out of the rendered layout. -->
+<div hidden>
+    <div id="categoryBlockTemplate">
+        <div id="category[-1]" class="input-group mm-settings-row">
+            <button type="button" onclick="remove(this, 'categoryBlock')" id="deleteCategoryBtn[-1]"
+                    class="btn btn-sm mm-icon-btn">
+                <img width="16" height="16" src="/icons/trash3.svg" class="trash-icon" alt="trash">
+            </button>
+            <select class="form-select single-select"
+                    id="categories-1.categoryType" name="categories[-1].categoryType">
+                <option th:each="type: ${categoriesDto.categoryTypes}"
+                        th:value="${type}"
+                        th:text="${type}"></option>
+            </select>
+            <input type="hidden" id="categories-1.id" name="categories[-1].id" value="0">
+            <input type="text" class="form-control"
+                   id="categories-1.name" name="categories[-1].name">
         </div>
-        <div class="col" style="margin-right: 20px;">
-            <main>
-                <div id="pills-tabContent" class="tab-content">
-                    <div id="pills-paths" class="tab-pane fade active show" tabindex="0" role="tabpanel">
-                        <div class="d-flex justify-content-between align-items-center border-bottom"
-                             style="padding-left: 0px;margin-left: 0px;margin-top: -3px;"><span
-                                style="font-size: 24px;">Lib Paths</span>
-                            <button class="btn btn-primary" type="submit" form="settings-form">Save</button>
-                        </div>
-                        <div class="form-group mb-3" style="margin-top: 11px;">
-                            <input type="text"
-                                   id="lib-path"
-                                   name="lib-path"
-                                   class="form-control"
-                                   form="settings-form"
-                                   th:field="${settings.libPath}"/>
-                            <p th:errors="*{settings.libPath}" class="text-danger"
-                               th:if="${#fields.hasErrors('settings.libPath')}"></p>
-                        </div>
-                    </div>
-                    <div id="pills-categories" class="tab-pane fade" tabindex="1" role="tabpanel">
-                        <form method="post"
-                              th:action="@{settings/category/save}"
-                              th:object="${categoriesDto}">
-                            <div class="d-flex justify-content-between align-items-center border-bottom"
-                                 style="padding-left: 0px;margin-left: 0px;margin-top: -3px;"><span
-                                    style="font-size: 24px;">Categories</span>
-                                <button class="btn btn-primary" type="submit">Save</button>
-                            </div>
-                            <div id="categoryBlock" style="margin-top: 11px;">
-                                <th:block th:each="category, itemStat : *{categories}">
-                                    <div th:id="category[__${itemStat.index}__]" class="input-group"
-                                         style="margin-top: 5px;">
-                                        <a th:href="@{settings/category/delete(categoryId=${category.id})}"
-                                           class="btn btn-outline-secondary">
-                                            <img width="16" height="16" src="/icons/trash3.svg"
-                                                 style="filter: invert(50%)" alt="trash">
-                                        </a>
-                                        <select class="single-select" style="background: #343a40;"
-                                                th:field="*{categories[__${itemStat.index}__].categoryType}">
-                                            <option th:each="type: *{categoryTypes}"
-                                                    th:value="${type}"
-                                                    th:text="${type}"
-                                                    selected></option>
-                                        </select>
-                                        <input type="hidden" th:field="*{categories[__${itemStat.index}__].id}">
-                                        <input type="text" class="form-control"
-                                               th:field="*{categories[__${itemStat.index}__].name}">
-                                    </div>
-                                </th:block>
-                            </div>
-                            <button type="button" onclick="add('categoryBlock')" class="btn btn-outline-secondary"
-                                    style="margin-top: 5px;">
-                                <img width="16" height="16" src="/icons/plus-circle.svg" style="filter: invert(50%)"
-                                     alt="plus">
-                            </button>
-                        </form>
-                    </div>
-                    <div id="pills-dub" class="tab-pane fade" tabindex="2" role="tabpanel">
-                        <form method="post"
-                              th:action="@{settings/dub/save}"
-                              th:object="${dubsDto}">
-                            <div class="d-flex justify-content-between align-items-center border-bottom"
-                                 style="padding-left: 0px;margin-left: 0px;margin-top: -3px;"><span
-                                    style="font-size: 24px;">Dubs</span>
-                                <button class="btn btn-primary" type="submit">Save</button>
-                            </div>
-                            <div id="dubBlock" style="margin-top: 11px;">
-                                <th:block th:each="dub, itemStat : *{dubs}">
-                                    <div th:id="'dub' + ${itemStat.index}" class="input-group" th:classappend="${dub.isHide()} ? 'd-none'"
-                                         style="margin-top: 5px;">
-                                        <a th:href="@{settings/dub/delete(dubId=${dub.id})}"
-                                           class="btn btn-outline-secondary">
-                                            <img width="16" height="16" src="/icons/trash3.svg"
-                                                 style="filter: invert(50%)" alt="trash">
-                                        </a>
-                                        <select class="single-select" style="background: #343a40; min-width: 143px;"
-                                                th:field="*{dubs[__${itemStat.index}__].category}">
-                                            <option value="">No category</option>
-                                            <option th:each="category: ${categoriesDto.categories}"
-                                                    th:value="${category.id}"
-                                                    th:text="${category.name}"
-                                                    selected></option>
-                                        </select>
-                                        <input type="hidden" th:field="*{dubs[__${itemStat.index}__].id}">
-                                        <input type="hidden" th:field="*{dubs[__${itemStat.index}__].hide}">
-                                        <input type="text" class="form-control"
-                                               th:field="*{dubs[__${itemStat.index}__].name}">
-                                    </div>
-                                </th:block>
-                            </div>
-                            <button type="button" onclick="add('dubBlock')" class="btn btn-outline-secondary"
-                                    style="margin-top: 5px;">
-                                <img width="16" height="16" src="/icons/plus-circle.svg" style="filter: invert(50%)"
-                                     alt="plus">
-                            </button>
-                        </form>
-                    </div>
-                    <div id="pills-torrent" class="tab-pane fade" tabindex="3" role="tabpanel">
-                        <form method="post" id="settings-form"
-                              th:action="@{settings/save}"
-                              th:object="${settings}">
-                            <div class="d-flex justify-content-between align-items-center border-bottom"
-                                 style="padding-left: 0px;margin-left: 0px;margin-top: -3px;"><span
-                                    style="font-size: 24px;">qBittorrent</span>
-
-                                <button class="btn btn-primary" type="submit" form="settings-form">Save</button>
-                            </div>
-                            <div class="form-group mb-3" style="margin-top: 11px;">
-                                <label class="form-label">Host</label>
-                                <input type="text"
-                                       id="host"
-                                       name="host"
-                                       class="form-control"
-                                       th:field="*{host}"/>
-                                <p th:errors="*{host}" class="text-danger"
-                                   th:if="${#fields.hasErrors('host')}"></p>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label class="form-label">Port</label>
-                                <input type="number"
-                                       id="port"
-                                       name="port"
-                                       class="form-control"
-                                       th:field="*{port}"/>
-                                <p th:errors="*{port}" class="text-danger"
-                                   th:if="${#fields.hasErrors('port')}"></p>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label class="form-label">qBittorrent Login</label>
-                                <input type="text"
-                                       id="login"
-                                       name="login"
-                                       class="form-control"
-                                       th:field="*{login}"/>
-                                <p th:errors="*{login}" class="text-danger"
-                                   th:if="${#fields.hasErrors('login')}"></p>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label class="form-label">qBittorrent Password</label>
-                                <input type="password"
-                                       id="password"
-                                       name="password"
-                                       class="form-control"
-                                       th:value="*{password}"/>
-                                <p th:errors="*{password}" class="text-danger"
-                                   th:if="${#fields.hasErrors('password')}"></p>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label class="form-label">Torrents Path</label>
-                                <input type="text"
-                                       id="torrents-path"
-                                       name="torrentsPath"
-                                       class="form-control"
-                                       th:field="*{torrentsPath}"/>
-                                <p th:errors="*{torrentsPath}" class="text-danger"
-                                   th:if="${#fields.hasErrors('torrentsPath')}"></p>
-                            </div>
-                        </form>
-                    </div>
-                    <div id="pills-ffmpeg" class="tab-pane fade" tabindex="4" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center border-bottom"
-                                 style="padding-left: 0px;margin-left: 0px;margin-top: -3px;"><span
-                                    style="font-size: 24px;">FFmpeg</span>
-
-                                <button class="btn btn-primary" type="submit" form="settings-form">Save</button>
-                            </div>
-                        <div class="form-group mb-3" style="margin-top: 11px;">
-                            <input type="text"
-                                   id="ffmpeg-path"
-                                   name="ffmpeg-path"
-                                   class="form-control"
-                                   form="settings-form"
-                                   th:field="${settings.ffmpegPath}"/>
-                            <p th:errors="*{settings.ffmpegPath}" class="text-danger"
-                               th:if="${#fields.hasErrors('settings.ffmpegPath')}"></p>
-                        </div>
-                    </div>
-                </div>
-            </main>
+    </div>
+    <div id="dubBlockTemplate">
+        <div id="dub[-1]" class="input-group mm-settings-row">
+            <button type="button" onclick="remove(this, 'dubBlock')" id="deleteDubBtn[-1]"
+                    class="btn btn-sm mm-icon-btn">
+                <img width="16" height="16" src="/icons/trash3.svg" class="trash-icon" alt="trash">
+            </button>
+            <select class="form-select single-select"
+                    id="dubs-1.category" name="dubs[-1].category">
+                <option selected value="">Choose category</option>
+                <option th:each="category: ${categoriesDto.categories}"
+                        th:value="${category.id}"
+                        th:text="${category.name}"></option>
+            </select>
+            <input type="hidden" id="dubs-1.id" name="dubs[-1].id" value="0">
+            <input type="text" class="form-control"
+                   id="dubs-1.name" name="dubs[-1].name">
         </div>
     </div>
 </div>
-<script type="module">
-    const triggerTabList = document.querySelectorAll('.nav-link button')
-    triggerTabList.forEach(triggerEl => {
-    const tabTrigger = new bootstrap.Tab(triggerEl)
 
-    triggerEl.addEventListener('click', event => {
-        event.preventDefault()
-        tabTrigger.show()
-    })
-})
-</script>
+<div class="mm-app">
+    <!-- Sidebar -->
+    <aside class="mm-sidebar mm-panel">
+        <ul class="mm-nav nav nav-pills" id="settings-nav" role="tablist">
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button class="mm-nav-pill nav-link active" type="button"
+                        data-bs-toggle="pill" data-bs-target="#pills-paths">Lib Folders</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button class="mm-nav-pill nav-link" type="button"
+                        data-bs-toggle="pill" data-bs-target="#pills-categories">Categories</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button class="mm-nav-pill nav-link" type="button"
+                        data-bs-toggle="pill" data-bs-target="#pills-dub">Dubbing</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button class="mm-nav-pill nav-link" type="button"
+                        data-bs-toggle="pill" data-bs-target="#pills-torrent">qBittorrent</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button class="mm-nav-pill nav-link" type="button"
+                        data-bs-toggle="pill" data-bs-target="#pills-ffmpeg">FFmpeg</button>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="mm-content">
+        <div id="pills-tabContent" class="tab-content">
+
+            <!-- Lib Paths -->
+            <div id="pills-paths" class="tab-pane fade active show mm-panel" tabindex="0" role="tabpanel">
+                <div class="mm-toolbar">
+                    <h1 class="mm-page-title">Lib Paths</h1>
+                    <button class="btn btn-primary mm-btn-save" type="submit" form="settings-form">Save</button>
+                </div>
+                <div class="form-group mb-3">
+                    <input type="text"
+                           id="lib-path"
+                           name="lib-path"
+                           class="form-control"
+                           form="settings-form"
+                           th:field="${settings.libPath}"/>
+                    <p th:errors="*{settings.libPath}" class="text-danger"
+                       th:if="${#fields.hasErrors('settings.libPath')}"></p>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div id="pills-categories" class="tab-pane fade mm-panel" tabindex="1" role="tabpanel">
+                <form method="post"
+                      th:action="@{settings/category/save}"
+                      th:object="${categoriesDto}">
+                    <div class="mm-toolbar">
+                        <h1 class="mm-page-title">Categories</h1>
+                        <button class="btn btn-primary mm-btn-save" type="submit">Save</button>
+                    </div>
+                    <div id="categoryBlock">
+                        <th:block th:each="category, itemStat : *{categories}">
+                            <div th:id="category[__${itemStat.index}__]"
+                                 class="input-group mm-settings-row">
+                                <a th:href="@{settings/category/delete(categoryId=${category.id})}"
+                                   class="btn btn-sm mm-icon-btn">
+                                    <img width="16" height="16" src="/icons/trash3.svg"
+                                         class="trash-icon" alt="trash">
+                                </a>
+                                <select class="form-select single-select"
+                                        th:field="*{categories[__${itemStat.index}__].categoryType}">
+                                    <option th:each="type: *{categoryTypes}"
+                                            th:value="${type}"
+                                            th:text="${type}"
+                                            selected></option>
+                                </select>
+                                <input type="hidden" th:field="*{categories[__${itemStat.index}__].id}">
+                                <input type="text" class="form-control"
+                                       th:field="*{categories[__${itemStat.index}__].name}">
+                            </div>
+                        </th:block>
+                    </div>
+                    <button type="button" onclick="add('categoryBlock')"
+                            class="btn btn-sm mm-icon-btn mm-add-btn">
+                        <img width="16" height="16" src="/icons/plus-circle.svg"
+                             class="trash-icon" alt="plus">
+                    </button>
+                </form>
+            </div>
+
+            <!-- Dubbing -->
+            <div id="pills-dub" class="tab-pane fade mm-panel" tabindex="2" role="tabpanel">
+                <form method="post"
+                      th:action="@{settings/dub/save}"
+                      th:object="${dubsDto}">
+                    <div class="mm-toolbar">
+                        <h1 class="mm-page-title">Dubs</h1>
+                        <button class="btn btn-primary mm-btn-save" type="submit">Save</button>
+                    </div>
+                    <div id="dubBlock">
+                        <th:block th:each="dub, itemStat : *{dubs}">
+                            <div th:id="'dub' + ${itemStat.index}"
+                                 class="input-group mm-settings-row"
+                                 th:classappend="${dub.isHide()} ? 'd-none'">
+                                <a th:href="@{settings/dub/delete(dubId=${dub.id})}"
+                                   class="btn btn-sm mm-icon-btn">
+                                    <img width="16" height="16" src="/icons/trash3.svg"
+                                         class="trash-icon" alt="trash">
+                                </a>
+                                <select class="form-select single-select mm-dub-category-select"
+                                        th:field="*{dubs[__${itemStat.index}__].category}">
+                                    <option value="">No category</option>
+                                    <option th:each="category: ${categoriesDto.categories}"
+                                            th:value="${category.id}"
+                                            th:text="${category.name}"
+                                            selected></option>
+                                </select>
+                                <input type="hidden" th:field="*{dubs[__${itemStat.index}__].id}">
+                                <input type="hidden" th:field="*{dubs[__${itemStat.index}__].hide}">
+                                <input type="text" class="form-control"
+                                       th:field="*{dubs[__${itemStat.index}__].name}">
+                            </div>
+                        </th:block>
+                    </div>
+                    <button type="button" onclick="add('dubBlock')"
+                            class="btn btn-sm mm-icon-btn mm-add-btn">
+                        <img width="16" height="16" src="/icons/plus-circle.svg"
+                             class="trash-icon" alt="plus">
+                    </button>
+                </form>
+            </div>
+
+            <!-- qBittorrent -->
+            <div id="pills-torrent" class="tab-pane fade mm-panel" tabindex="3" role="tabpanel">
+                <form method="post" id="settings-form"
+                      th:action="@{settings/save}"
+                      th:object="${settings}">
+                    <div class="mm-toolbar">
+                        <h1 class="mm-page-title">qBittorrent</h1>
+                        <button class="btn btn-primary mm-btn-save" type="submit" form="settings-form">Save</button>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Host</label>
+                        <input type="text"
+                               id="host"
+                               name="host"
+                               class="form-control"
+                               th:field="*{host}"/>
+                        <p th:errors="*{host}" class="text-danger"
+                           th:if="${#fields.hasErrors('host')}"></p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Port</label>
+                        <input type="number"
+                               id="port"
+                               name="port"
+                               class="form-control"
+                               th:field="*{port}"/>
+                        <p th:errors="*{port}" class="text-danger"
+                           th:if="${#fields.hasErrors('port')}"></p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">qBittorrent Login</label>
+                        <input type="text"
+                               id="login"
+                               name="login"
+                               class="form-control"
+                               th:field="*{login}"/>
+                        <p th:errors="*{login}" class="text-danger"
+                           th:if="${#fields.hasErrors('login')}"></p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">qBittorrent Password</label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               th:value="*{password}"/>
+                        <p th:errors="*{password}" class="text-danger"
+                           th:if="${#fields.hasErrors('password')}"></p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Torrents Path</label>
+                        <input type="text"
+                               id="torrents-path"
+                               name="torrentsPath"
+                               class="form-control"
+                               th:field="*{torrentsPath}"/>
+                        <p th:errors="*{torrentsPath}" class="text-danger"
+                           th:if="${#fields.hasErrors('torrentsPath')}"></p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FFmpeg -->
+            <div id="pills-ffmpeg" class="tab-pane fade mm-panel" tabindex="4" role="tabpanel">
+                <div class="mm-toolbar">
+                    <h1 class="mm-page-title">FFmpeg</h1>
+                    <button class="btn btn-primary mm-btn-save" type="submit" form="settings-form">Save</button>
+                </div>
+                <div class="form-group mb-3">
+                    <input type="text"
+                           id="ffmpeg-path"
+                           name="ffmpeg-path"
+                           class="form-control"
+                           form="settings-form"
+                           th:field="${settings.ffmpegPath}"/>
+                    <p th:errors="*{settings.ffmpegPath}" class="text-danger"
+                       th:if="${#fields.hasErrors('settings.ffmpegPath')}"></p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
 <script src="/js/add-remove.js"></script>
 <script th:inline="javascript">
     var index = [[${categoriesDto.categories.size}]];

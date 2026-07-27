@@ -4,31 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>Media Manager · Settings</title>
+    <title>Media Manager · qBittorrent</title>
     <meta name="theme-color" content="#712cf9">
     <script src="/js/jquery-3.7.1.js"></script>
     <script src="/js/color-modes.js"></script>
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="/js/fuse.min.js"></script>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
-    <style>
-        :root {
-            --bs-hover-bg: #212529; !important;
-        }
-        .dropdown-menu {
-            --bs-dropdown-link-active-bg: #6c757d; !important;
-        }
-        .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
-            background-color: #6c757d; !important;
-        }
-        .custom-tooltip {
-          --bs-tooltip-bg: var(--bs-dark-bg-subtle);
-          --bs-tooltip-color: var(--bs-white);
-        }
-        .form-floating > .form-control-plaintext ~ label, .form-floating > .form-control:focus ~ label, .form-floating > .form-control:not(:placeholder-shown) ~ label, .form-floating > .form-select ~ label {
-            transform: scale(.85) translateY(-1.05rem) translateX(.15rem);
-        }
-    </style>
+    <link rel="stylesheet" href="/css/app.css">
     <datalist id="media-data">
         <option th:each="media: ${medias}"
                 th:value="${media.name}"
@@ -36,84 +19,140 @@
     </datalist>
 </head>
 <header th:replace="~{fragments/header}"></header>
-<body style="height: 100%;margin-bottom: 200px;background: rgb(25,25,25);">
-<div class="container-fluid d-flex flex-column flex-xl-row justify-content-xxl-center gap-4" style="max-width: 100%;width: calc(100% - 40px);margin-top: 20px;">
-    <section class="flex-grow-0 flex-shrink-0 flex-fill d-flex">
-        <div class="flex-grow-1 flex-shrink-0 flex-fill">
-            <ul class="d-grid nav nav-pills border" style="background: rgba(54,54,54,0.9);border-radius: 10px;padding: 12px; h-100">
-                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><button id="pills-add-tab" class="btn btn-dark text-nowrap nav-link active" type="button" style="margin-bottom: 0px;width: 100%;text-align: left; min-width: 185px;">Add Torrent</button></li>
-                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><button id="pills-rename-tab" class="btn btn-dark nav-link" type="button" style="margin-bottom: 0px;width: 100%;text-align: left;color: rgb(255,255,255); min-width: 185px;">Rename Torrent</button></li>
-                <li class="text-nowrap text-truncate nav-item" style="margin: 10px 0px;"><a class="text-start btn btn-dark nav-link" th:href="@{&#39;http://&#39; + ${settings.host} + &#39;:&#39; + ${settings.port}}" style="margin-bottom: 0px;width: 100%;color: rgb(255,255,255); min-width: 185px;">qBittorrent WebUI</a></li>
-            </ul>
-        </div>
-    </section>
-    <section class="flex-row flex-grow-1 d-flex" style="min-width: 211px;">
-        <div id="pills-tabContent" class="flex-fill tab-content" style="min-width: 100%;">
-            <div id="pills-add" class="flex-fill tab-pane fade active show border" style="background: rgba(54,54,54,0.9);border-radius: 10px;padding: 12px;" tabindex="0" role="tabpanel">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="d-flex justify-content-between">
-                            <h1 style="color: rgb(244,151,57);padding-right: 12px;">Add Torrent</h1>
-                            <button class="btn btn-primary align-self-center btn-dark" type="submit" form="torrent-form" style="height: 38px;">Save</button>
-                        </div>
-                        <div>
-                            <input class="d-flex flex-fill form-control" th:id="torrent-filter" type="text" style="min-width: max(70%,185px);height: 38px;margin-bottom: 10px;" placeholder="Filter" autofocus/>
-                        </div>
-                    </div>
+<body class="mm-body">
+<div class="mm-app">
+    <!-- Sidebar -->
+    <aside class="mm-sidebar mm-panel">
+        <ul class="mm-nav nav nav-pills">
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button id="pills-add-tab" class="mm-nav-pill nav-link active" type="button">Add Torrent</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <button id="pills-rename-tab" class="mm-nav-pill nav-link" type="button">Rename Torrent</button>
+            </li>
+            <li class="nav-item flex-grow-1 flex-xxl-grow-0">
+                <a class="mm-nav-pill nav-link" th:href="@{'http://' + ${settings.host} + ':' + ${settings.port}}" target="_blank" rel="noopener">qBittorrent WebUI</a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="mm-content">
+        <div id="pills-tabContent" class="tab-content">
+            <div id="pills-add" class="tab-pane fade active show mm-panel" tabindex="0" role="tabpanel">
+                <div class="mm-toolbar">
+                    <h1 class="mm-page-title">Add Torrent</h1>
+                    <button class="btn btn-primary mm-btn-save" type="submit" form="torrent-form">Save</button>
                 </div>
+                <input id="torrent-filter" class="form-control mm-filter" type="text" placeholder="Filter torrents…" autofocus/>
+
                 <form id="torrent-form" method="post" th:action="@{/qbittorrent/add}" th:object="${medias}">
                     <th:block th:each="torrentFile,iter : ${torrentFiles}">
-                        <div class="row">
-                            <div class="col-xxl-4 d-flex torrent-list">
-                                <input class="btn-check" type="checkbox" th:id="torrent_check__${iter.index}__" th:name="mediaDTO[__${iter.index}__].torrentPath" th:value="${torrentFile.key}"/>
-                                <label class="form-label text-break flex-fill btn btn-dark border" style="width: 100%;margin-top: 10px;min-width: 185px;" th:attr="for=torrent_check__${iter.index}__" th:text="${torrentFile.value}"></label>
+                        <div class="row mm-row">
+                            <!-- Torrent selector -->
+                            <div class="col-12 col-xxl-4 d-flex torrent-list">
+                                <input class="btn-check" type="checkbox"
+                                       th:id="torrent_check__${iter.index}__"
+                                       th:name="mediaDTO[__${iter.index}__].torrentPath"
+                                       th:value="${torrentFile.key}"/>
+                                <label class="mm-torrent-btn flex-fill"
+                                       th:attr="for=torrent_check__${iter.index}__"
+                                       th:text="${torrentFile.value}"></label>
                             </div>
-                            <div class="col-xxl-4 d-flex flex-fill input-list">
-                                <div th:id="media__${iter.index}__" class="input-group d-block d-xxl-flex align-items-start align-content-end flex-xxl-nowrap visually-hidden" style="margin-top: 10px;">
-                                    <div class="d-lg-flex d-xl-flex d-xxl-flex flex-fill input-group-text d-block p-0 border-0 bg-transparent category-name" style="min-width: max(50%,185px);">
-                                        <select class="form-select d-flex" style="min-width: 30%;margin-bottom: 10px;" required th:id="mediaDTO__${iter.index}__.category" th:name="mediaDTO[__${iter.index}__].category">
-                                            <option value disabled selected>Category</option>
-                                            <option th:each="category: ${categories}" th:value="${category.id}" th:attr="data-type=${category.categoryType}" th:text="${category.name}"></option>
-                                        </select>
-                                        <div class="form-floating" style="min-width: max(70%,185px);">
-                                            <input class="form-control d-flex" type="text" style="margin-bottom: 10px;height: 38px;min-height: 38px; padding-top: 10px;" required list="media-data" th:id="mediaDTO__${iter.index}__.name" th:name="mediaDTO[__${iter.index}__].name" placeholder="Media name"/>
-                                            <label class="form-label" style="margin-top: -10px;" th:attr="for=mediaDTO__${iter.index}__.name">Media name</label>
-                                        </div>
-                                    </div>
-                                    <div class="d-sm-flex flex-shrink-1 flex-fill input-group-text d-block p-0 border-0 bg-transparent dub-num" style="min-width: max(20%,185px);">
-                                        <div class="d-flex flex-shrink-1 border-0 bg-transparent season-ep" style="margin-bottom: 10px;height: 38px;flex-basis: 20%;">
+
+                            <!-- Media fields (hidden until torrent checked) -->
+                            <div class="col-12 col-xxl-8 d-flex input-list">
+                                <div th:id="media__${iter.index}__"
+                                     class="input-group d-block mm-collapsed"
+                                     style="width:100%;">
+                                    <div class="mm-field-grid">
+                                        <!-- Category + Media name -->
+                                        <div class="category-name mm-category-name">
+                                            <select class="form-select"
+                                                    required
+                                                    th:id="mediaDTO__${iter.index}__.category"
+                                                    th:name="mediaDTO[__${iter.index}__].category">
+                                                <option value="" disabled selected>Category</option>
+                                                <option th:each="category: ${categories}"
+                                                        th:value="${category.id}"
+                                                        th:attr="data-type=${category.categoryType}"
+                                                        th:text="${category.name}"></option>
+                                            </select>
                                             <div class="form-floating">
-                                                <input class="form-control" type="number" style="min-width: 92px;min-height: 38px;height: 38px;padding-top: 10px;" min="0" value="1" required th:id="mediaDTO__${iter.index}__.seasons__0__.seasonNum" th:name="mediaDTO[__${iter.index}__].seasons[__0__].seasonNum" placeholder="S"/>
-                                                <label class="form-label" th:attr="for=mediaDTO__${iter.index}__.seasons[__0__].seasonNum" style="margin-top: -10px;">Season</label>
-                                            </div>
-                                            <div class="form-floating">
-                                                <input class="form-control" type="number" style="min-width: 94px;min-height: 38px;height: 38px;padding-top: 10px;" min="0" value="0" required th:id="mediaDTO__${iter.index}__.previousSeriesCount" th:name="mediaDTO[__${iter.index}__].previousSeriesCount" placeholder="PE"/>
-                                                <label class="form-label" style="margin-top: -10px;" th:attr="for=mediaDTO__${iter.index}__.previousSeriesCount">Prev ep</label>
+                                                <input class="form-control" type="text"
+                                                       required list="media-data"
+                                                       th:id="mediaDTO__${iter.index}__.name"
+                                                       th:name="mediaDTO[__${iter.index}__].name"
+                                                       placeholder="Media name"/>
+                                                <label class="form-label"
+                                                       th:attr="for=mediaDTO__${iter.index}__.name">Media name</label>
                                             </div>
                                         </div>
-                                        <div class="dropdown d-flex flex-shrink-1 flex-fill" style="margin-bottom: 10px;height: 38px;min-width: 10%;">
-                                            <button class="btn btn-dark text-truncate d-flex flex-shrink-1 flex-fill justify-content-between multiselect border" aria-expanded="false" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button">
-                                                <span class="text-truncate" data-bs-toggle="tooltip"
-                                                      data-bs-custom-class="custom-tooltip"
-                                                      data-bs-placement="top"
-                                                      data-bs-delay='{"show":500,"hide":0}'>Select Dubs</span>
-                                                <svg class="icon icon-tabler icon-tabler-chevron-down" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" style="transform: translateY(5px) scale(1.15);">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <polyline points="6 9 12 15 18 9"></polyline>
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-end flex-fill" style="width: 85%;">
-                                                <textarea class="form-control text-center border-0" placeholder="Write Dubs:" rows="5" th:id="mediaDTO__${iter.index}__.dubs" th:name="mediaDTO[__${iter.index}__].dubs"></textarea>
-                                                <hr class="dropdown-divider" style="margin-top: 0px;">
-                                                <a class="dropdown-item" th:each="dub,iter: ${dubs}" th:attr="data-value=${dub.id}, data-category=${dub.category?.id ?: ''}" th:text="${dub.name}"></a>
-                                                <hr class="dropdown-divider">
-                                                <div class="dropdown-item form-switch d-flex justify-content-between">
-                                                    <label class="form-check-label flex-fill" th:attr="for=mediaDTO__${iter.index}__.hideFromScan">Hide from scan</label>
-                                                    <input class="form-check-input" type="checkbox" th:id="mediaDTO__${iter.index}__.hideFromScan" th:name="mediaDTO[__${iter.index}__].hideFromScan" style="margin-left: 0px;"/>
+
+                                        <!-- Season / Prev ep / Dubs -->
+                                        <div class="dub-num mm-dub-num">
+                                            <div class="season-ep mm-season-ep">
+                                                <div class="form-floating">
+                                                    <input class="form-control" type="number" min="0" value="1" required
+                                                           th:id="mediaDTO__${iter.index}__.seasons__0__.seasonNum"
+                                                           th:name="mediaDTO[__${iter.index}__].seasons[__0__].seasonNum"
+                                                           placeholder="S"/>
+                                                    <label class="form-label"
+                                                           th:attr="for=mediaDTO__${iter.index}__.seasons[__0__].seasonNum">Season</label>
                                                 </div>
-                                                <div class="dropdown-item form-switch d-flex justify-content-between">
-                                                    <label class="form-check-label flex-fill" th:attr="for=mediaDTO__${iter.index}__.hevc">HEVC</label>
-                                                    <input class="form-check-input" type="checkbox" th:id="mediaDTO__${iter.index}__.hevc" th:name="mediaDTO[__${iter.index}__].hevc" style="margin-left: 0px;"/>
+                                                <div class="form-floating">
+                                                    <input class="form-control" type="number" min="0" value="0" required
+                                                           th:id="mediaDTO__${iter.index}__.previousSeriesCount"
+                                                           th:name="mediaDTO[__${iter.index}__].previousSeriesCount"
+                                                           placeholder="PE"/>
+                                                    <label class="form-label"
+                                                           th:attr="for=mediaDTO__${iter.index}__.previousSeriesCount">Prev ep</label>
+                                                </div>
+                                            </div>
+                                            <div class="dropdown">
+                                                <button class="multiselect mm-multiselect btn"
+                                                        aria-expanded="false"
+                                                        data-bs-toggle="dropdown"
+                                                        data-bs-auto-close="outside"
+                                                        type="button">
+                                                    <span class="text-truncate"
+                                                          data-bs-toggle="tooltip"
+                                                          data-bs-custom-class="custom-tooltip"
+                                                          data-bs-placement="top"
+                                                          data-bs-delay='{"show":500,"hide":0}'>Select Dubs</span>
+                                                    <svg class="icon icon-tabler icon-tabler-chevron-down"
+                                                         xmlns="http://www.w3.org/2000/svg" width="1em" height="1em"
+                                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                                                         fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                                         style="transform: translateY(5px) scale(1.15);">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                                    </svg>
+                                                </button>
+                                                <div class="dropdown-menu mm-dub-menu">
+                                                    <textarea class="form-control text-center" placeholder="Write Dubs:" rows="5"
+                                                              th:id="mediaDTO__${iter.index}__.dubs"
+                                                              th:name="mediaDTO[__${iter.index}__].dubs"></textarea>
+                                                    <hr class="dropdown-divider">
+                                                    <button type="button" class="dropdown-item"
+                                                       th:each="dub: ${dubs}"
+                                                       th:attr="data-value=${dub.id}, data-category=${dub.category?.id ?: ''}"
+                                                       th:text="${dub.name}"></button>
+                                                    <hr class="dropdown-divider">
+                                                    <div class="dropdown-item form-switch d-flex justify-content-between">
+                                                        <label class="form-check-label flex-fill"
+                                                               th:attr="for=mediaDTO__${iter.index}__.hideFromScan">Hide from scan</label>
+                                                        <input class="form-check-input" type="checkbox"
+                                                               th:id="mediaDTO__${iter.index}__.hideFromScan"
+                                                               th:name="mediaDTO[__${iter.index}__].hideFromScan"/>
+                                                    </div>
+                                                    <div class="dropdown-item form-switch d-flex justify-content-between">
+                                                        <label class="form-check-label flex-fill"
+                                                               th:attr="for=mediaDTO__${iter.index}__.hevc">HEVC</label>
+                                                        <input class="form-check-input" type="checkbox"
+                                                               th:id="mediaDTO__${iter.index}__.hevc"
+                                                               th:name="mediaDTO[__${iter.index}__].hevc"/>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -125,8 +164,9 @@
                 </form>
             </div>
         </div>
-    </section>
+    </main>
 </div>
+
 <script>
 $(document).ready(function(){
 
@@ -189,7 +229,7 @@ $(document).ready(function(){
     $(".torrent-list input[type='checkbox']").on('change', function() {
         const $row = $(this).closest('.row');
         const $mediaBlock = $row.find('.input-group');
-        $mediaBlock.toggleClass('visually-hidden', !this.checked);
+        $mediaBlock.toggleClass('mm-collapsed', !this.checked);
 
         const $fields = $mediaBlock.find('select, input:not([type="checkbox"])');
         $fields.prop('required', this.checked);
@@ -284,9 +324,9 @@ $(document).ready(function(){
         const $seasonEpDiv = $parentMedia.find('.season-ep');
         const $dropdownMenu = $parentMedia.find('.dropdown-menu');
 
-        $seasonEpDiv.toggleClass('visually-hidden', selectedType === 'MOVIES');
+        $seasonEpDiv.toggleClass('mm-collapsed', selectedType === 'MOVIES');
 
-        $dropdownMenu.find('a.dropdown-item').each(function() {
+        $dropdownMenu.find('button.dropdown-item').each(function() {
             const $item = $(this);
             const itemCategory = $item.attr('data-category');
             $item.toggle(itemCategory === selectedValue || !itemCategory);
@@ -329,7 +369,7 @@ $(document).ready(function(){
     }
 
     // Обработчик клика по элементам меню
-    $('.dropdown-menu').on('click', 'a.dropdown-item', function(e) {
+    $('.dropdown-menu').on('click', 'button.dropdown-item', function(e) {
         e.preventDefault();
         const $clickedItem = $(this);
         const itemText = $clickedItem.text().trim();
@@ -367,7 +407,7 @@ $(document).ready(function(){
             .filter(line => line);
 
         const $dropdownMenu = $textarea.closest('.dropdown-menu');
-        $dropdownMenu.find('a.dropdown-item').each(function() {
+        $dropdownMenu.find('button.dropdown-item').each(function() {
             const $item = $(this);
             const itemText = $item.text().trim();
             const isActive = currentLines.includes(itemText);
